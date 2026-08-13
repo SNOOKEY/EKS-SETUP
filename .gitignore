@@ -1,0 +1,12 @@
+# Local .terraform directories
+**/.terraform/
+*.tfstate
+*.tfstate.*
+
+# Crash logs
+crash.log
+crash.*.log
+
+# Exclude sensitive tfvars files if needed
+*.tfvars
+!*.tfvars.example
