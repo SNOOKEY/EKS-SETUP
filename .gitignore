@@ -1,12 +1,24 @@
-# Local .terraform directories
+# Terraform state & cache files
 **/.terraform/
 *.tfstate
 *.tfstate.*
-
-# Crash logs
+*.tfplan
 crash.log
 crash.*.log
 
-# Exclude sensitive tfvars files if needed
+# Terraform variables containing sensitive configurations
 *.tfvars
 !*.tfvars.example
+
+# Credentials, secrets, and keys
+.env
+*.pem
+*.key
+id_rsa*
+*.crt
+
+# IDE & OS noise
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
