@@ -104,6 +104,11 @@ module "ec2_instance" {
   user_data                   = file("../scripts/install_build_tools.sh")
   availability_zone           = data.aws_availability_zones.azs.names[0]
 
+  root_block_device {
+    volume_size = 30
+    volume_type = "gp3"
+  }
+
   tags = {
     Name        = "Jenkins-Server"
     Terraform   = "true"
