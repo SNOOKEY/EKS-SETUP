@@ -14,42 +14,54 @@ An automated, enterprise-grade Infrastructure-as-Code (IaC) and CI/CD solution t
 
 ## 📐 Architecture Overview
 
+![AWS EKS & Jenkins CI/CD Architecture](docs/images/eks_architecture.jpg)
+
+### Colorful Pipeline & Component Flow
+
 ```mermaid
 flowchart TD
-    subgraph AWS Cloud
-        subgraph Management VPC [Jenkins VPC - 10.0.0.0/16]
-            EC2[Jenkins Build Server EC2]
-            Docker[Docker Container]
-            Sonar[SonarQube Server :9000]
+    %% Custom Styling
+    classDef gitStyle fill:#1e1e2e,stroke:#f5c2e7,stroke-width:2px,color:#cdd6f4;
+    classDef jenkinsStyle fill:#2e1f47,stroke:#cba6f7,stroke-width:2px,color:#f5e0dc;
+    classDef eksStyle fill:#112638,stroke:#89dceb,stroke-width:2px,color:#b4befe;
+    classDef nodeStyle fill:#1e2030,stroke:#89b4fa,stroke-width:2px,color:#cdd6f4;
+    classDef netStyle fill:#2d1b2e,stroke:#f38ba8,stroke-width:2px,color:#f5e0dc;
+    classDef s3Style fill:#362712,stroke:#fab387,stroke-width:2px,color:#f9e2af;
+
+    subgraph AWS_Cloud ["☁️ AWS Cloud Infrastructure"]
+        subgraph Management_VPC ["⚙️ Jenkins Management VPC (10.0.0.0/16)"]
+            EC2["🚀 Jenkins Build Server (EC2)"]:::jenkinsStyle
+            Docker["🐳 Docker Runtime"]:::jenkinsStyle
+            Sonar["🔍 SonarQube Server (:9000)"]:::jenkinsStyle
             EC2 --> Docker
             Docker --> Sonar
         end
 
-        subgraph EKS VPC [EKS VPC - 10.0.0.0/16]
-            subgraph Public Subnets
-                NAT[NAT Gateway]
-                ALB[AWS Load Balancer]
+        subgraph EKS_VPC ["☸️ EKS Production VPC (10.0.0.0/16)"]
+            subgraph Public_Subnets ["🌐 Public Subnets"]
+                NAT["🔄 NAT Gateway"]:::netStyle
+                ALB["⚖️ AWS Load Balancer"]:::netStyle
             end
 
-            subgraph Private Subnets
-                EKS[AWS EKS Cluster v1.29]
-                Nodes[EKS Spot Managed Node Group]
-                Pod[Nginx Pod / Deployment]
+            subgraph Private_Subnets ["🔒 Private Subnets"]
+                EKS["⚡ AWS EKS Cluster v1.29"]:::eksStyle
+                Nodes["🖥️ EKS Managed Spot Nodes"]:::nodeStyle
+                Pod["📦 Nginx Application Pods"]:::nodeStyle
                 EKS --> Nodes
                 Nodes --> Pod
             end
         end
 
-        S3[AWS S3 Remote State Backend]
+        S3["🗄️ AWS S3 Encrypted Remote State"]:::s3Style
     end
 
-    User([DevOps Engineer / User]) -->|Git Push| GitHub[(GitHub Repository)]
-    GitHub -->|Trigger Webhook| EC2
-    EC2 -->|Terraform Apply| EKS
-    EC2 -->|kubectl apply| Pod
-    ALB --> Pod
-    EC2 -.->|Remote State| S3
-    EKS -.->|Remote State| S3
+    User(["🧑‍💻 DevOps Engineer / User"]):::gitStyle -->|1. Git Push| GitHub[("🐙 GitHub Repository")]:::gitStyle
+    GitHub -->|2. Webhook Trigger| EC2
+    EC2 -->|3. Terraform Provision| EKS
+    EC2 -->|4. kubectl Apply| Pod
+    ALB -->|5. HTTP/HTTPS Traffic| Pod
+    EC2 -.->|State Locks| S3
+    EKS -.->|State Locks| S3
 ```
 
 ---
@@ -60,7 +72,10 @@ flowchart TD
 EKS-SETUP/
 ├── .gitignore                      # Git exclusion rules for secrets and state
 ├── Jenkinsfile                     # Automated CI/CD pipeline definition
-├── README.md                       # Main documentation hub
+├── README.md                       # Main documentation hub with architecture graphics
+├── docs/
+│   └── images/
+│       └── eks_architecture.jpg    # Colorful architecture diagram graphic
 ├── jenkins-server/                 # Jenkins Build Host IaC
 │   ├── README.md                   # Dedicated Jenkins server documentation
 │   ├── scripts/
