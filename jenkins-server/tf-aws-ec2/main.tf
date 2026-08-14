@@ -88,6 +88,7 @@ module "sg" {
 }
 
 # EC2
+# EC2
 module "ec2_instance" {
   source  = "terraform-aws-modules/ec2-instance/aws"
   version = "~> 5.0"
@@ -104,10 +105,14 @@ module "ec2_instance" {
   user_data                   = file("../scripts/install_build_tools.sh")
   availability_zone           = data.aws_availability_zones.azs.names[0]
 
-  root_block_device {
-    volume_size = 30
-    volume_type = "gp3"
-  }
+  # Corrected storage block
+  root_block_device = [
+    {
+      volume_size           = 30
+      volume_type           = "gp3"
+      delete_on_termination = true
+    }
+  ]
 
   tags = {
     Name        = "Jenkins-Server"
